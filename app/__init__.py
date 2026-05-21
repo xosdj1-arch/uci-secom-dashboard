@@ -1,0 +1,1 @@
+"""SECOM Streamlit application package."""

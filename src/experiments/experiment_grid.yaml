@@ -1,0 +1,50 @@
+# SECOM experiment definitions
+baseline:
+  miss_id: miss_A
+  out_id: out_A
+  feat_id: feat_A
+  feat_k: 40
+  samp_id: samp_A
+
+levels:
+  L0:
+    model: logreg
+    miss_id: miss_A
+    out_id: out_A
+    feat_id: feat_A
+    feat_k: 40
+    samp_id: samp_A
+  L1:
+    model: rf
+    miss_id: miss_A
+    out_id: out_A
+    feat_id: feat_A
+    feat_k: 40
+    samp_id: samp_A
+  L2_xgb:
+    model: xgboost
+    miss_id: miss_A
+    out_id: out_A
+    feat_id: feat_A
+    feat_k: 40
+    samp_id: samp_A
+  L2_lgbm:
+    model: lightgbm
+    miss_id: miss_A
+    out_id: out_A
+    feat_id: feat_A
+    feat_k: 40
+    samp_id: samp_A
+
+one_at_a_time_base:
+  model: lightgbm
+  miss_id: miss_B
+  out_id: out_A
+  feat_id: feat_A
+  feat_k: 40
+  samp_id: samp_A
+
+missing: [miss_A, miss_B, miss_C, miss_D]
+outlier: [out_A, out_B, out_C]
+sampling: [samp_A, samp_B, samp_C, samp_F]
+feature_k: [20, 40, 60]

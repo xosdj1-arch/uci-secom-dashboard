@@ -1,0 +1,43 @@
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / OS
+.cursor/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# Node / unrelated local tools
+node_modules/
+node20/
+package-lock.json
+scrape-*.js
+scrape-*.json
+scrape-log.txt
+
+# Kaggle scrape / meta (not part of SECOM app)
+kaggle_*.csv
+meta_*.json
+candidates_summary.json
+
+# Large optional model binary (dashboard uses CSV caches)
+artifacts/champion_pipeline.joblib
+artifacts/feature_analysis.joblib
+
+# Plans / temp
+*.plan.md
+agent-tools/
