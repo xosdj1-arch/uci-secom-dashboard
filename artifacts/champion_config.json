@@ -30,6 +30,6 @@
     "fold_f1_std": 0.1169659265202573,
     "fold_auprc_mean": 0.2239487919264728,
     "fold_auroc_mean": 0.6813065610859728,
-    "best_params": NaN
+    "best_params": null
   }
 }

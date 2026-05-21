@@ -8,7 +8,10 @@
 2. GitHub repo 연결 후 설정:
    - **Main file path**: `streamlit_app.py`
    - **Requirements file**: `requirements.txt`
-3. Deploy (Secrets 불필요 — 데이터·산출물이 repo에 포함됨)
+3. **Python 3.11** 선택 (`.python-version` 참고 — 3.14는 ML 패키지 미지원)
+4. Deploy (Secrets 불필요 — 데이터·산출물이 repo에 포함됨)
+
+> matplotlib 미사용(네이티브 `st.bar_chart` / `st.scatter_chart`) — Cloud 설치 경량화
 
 로컬 실행:
 
@@ -16,6 +19,10 @@
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
+
+## HTML 발표 슬라이드 (16:9)
+
+`presentations/index.html` — Chart.js + CSS 애니메이션, 단일 파일. 브라우저에서 열고 `←` `→` 또는 스와이프로 이동.
 
 ## Repo 구조
 

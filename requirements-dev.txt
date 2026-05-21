@@ -1,6 +1,11 @@
 # Local training / experiments (not required on Streamlit Cloud)
 -r requirements.txt
 kaggle>=1.5
+imbalanced-learn>=0.12
+lightgbm>=4.0
+xgboost>=2.0
+matplotlib>=3.7
+seaborn>=0.13
 optuna>=3.4
 jupyter>=1.0
 statsmodels>=0.14

@@ -4,13 +4,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
-import seaborn as sns  # noqa: E402
-import streamlit as st  # noqa: E402
+import pandas as pd
+import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -189,15 +184,9 @@ def run() -> None:
         st.subheader("향후 실험 제안")
         st.markdown(future_experiment_ideas())
 
-        fig, ax = plt.subplots(figsize=(8, 4))
-        plot_exp = exp.head(12)
-        ax.bar(range(len(plot_exp)), plot_exp["f1_fail"], alpha=0.8)
-        ax.set_xticks(range(len(plot_exp)))
-        ax.set_xticklabels(plot_exp["experiment_id"], rotation=45, ha="right")
-        ax.set_ylabel("F1 (Fail)")
-        ax.set_title("상위 실험 OOF F1")
-        st.pyplot(fig)
-        plt.close()
+        plot_exp = exp.head(12).set_index("experiment_id")[["f1_fail"]]
+        st.caption("상위 실험 OOF F1 (Fail)")
+        st.bar_chart(plot_exp, height=280)
 
     with tab2:
         st.header("입력 변수(센서) 분석")
@@ -213,12 +202,8 @@ def run() -> None:
             _help(TAB2_IMPORTANCE_HELP, "📖 Importance란?")
             st.dataframe(fi.head(25), width="stretch")
 
-            fig, ax = plt.subplots(figsize=(8, 5))
-            top = fi.head(20)
-            ax.barh(top["feature"][::-1], top["importance_mean"][::-1])
-            ax.set_xlabel("Importance (gain)")
-            st.pyplot(fig)
-            plt.close()
+            top = fi.head(20).sort_values("importance_mean").set_index("feature")[["importance_mean"]]
+            st.bar_chart(top, height=320)
 
             st.subheader("중요 vs 비중요 — Pass/Fail 분포 차이")
             _help(TAB2_SCATTER_HELP, "📖 산점도 읽는 법")
@@ -227,25 +212,27 @@ def run() -> None:
                 st.dataframe(pf.sort_values("mw_pvalue"), width="stretch")
                 sig = pf[pf["mw_pvalue"] < 0.05]
                 st.info(f"Mann-Whitney p<0.05: **{len(sig)} / {len(pf)}**")
-                fig2, ax2 = plt.subplots(figsize=(7, 4))
-                colors = ["#c44" if t else "#48a" for t in pf["in_top_importance"]]
-                ax2.scatter(pf["pass_median"], pf["fail_median"], c=colors, alpha=0.7)
-                lo, hi = pf["pass_median"].min(), pf["pass_median"].max()
-                ax2.plot([lo, hi], [lo, hi], "k--", lw=1)
-                ax2.set_xlabel("Pass 중앙값")
-                ax2.set_ylabel("Fail 중앙값")
-                st.pyplot(fig2)
-                plt.close()
+                scatter_df = pf.copy()
+                scatter_df["importance"] = scatter_df["in_top_importance"].map(
+                    {True: "상위", False: "하위"}
+                )
+                st.scatter_chart(
+                    scatter_df,
+                    x="pass_median",
+                    y="fail_median",
+                    color="importance",
+                    height=300,
+                )
 
             st.subheader("전역 Mutual Information (상위 30)")
             st.dataframe(fa["mutual_info_top"], width="stretch")
 
             if not fa["corr_top"].empty:
                 st.subheader("상위 특성 상관관계")
-                fig3, ax3 = plt.subplots(figsize=(7, 6))
-                sns.heatmap(fa["corr_top"], ax=ax3, cmap="RdBu_r", center=0, annot=False)
-                st.pyplot(fig3)
-                plt.close()
+                st.dataframe(
+                    fa["corr_top"].style.background_gradient(cmap="RdBu_r", vmin=-1, vmax=1),
+                    width="stretch",
+                )
 
             st.markdown(TAB2_EDA_INSIGHT)
 
@@ -329,16 +316,16 @@ def run() -> None:
                 with st.expander("모델 고도화 계획"):
                     st.markdown(plan_md.read_text(encoding="utf-8"))
 
-            fig, ax = plt.subplots(figsize=(6, 4))
             thr = cfg.get("threshold", 0.025) if cfg else 0.025
-            for et, color in [("FN", "coral"), ("FP", "steelblue")]:
-                m = sub[sub["error_type"] == et]
-                if len(m):
-                    ax.scatter(m["y_proba"], m["margin"], label=et, alpha=0.7, c=color)
-            ax.axvline(thr, color="k", ls="--", label=f"threshold={thr:.3f}")
-            ax.legend()
-            st.pyplot(fig)
-            plt.close()
+            scatter_mis = sub[["y_proba", "margin", "error_type"]].copy()
+            st.caption(f"threshold = {thr:.4f} (세로선 대신 y_proba ≈ {thr:.3f} 근처 점 검토)")
+            st.scatter_chart(
+                scatter_mis,
+                x="y_proba",
+                y="margin",
+                color="error_type",
+                height=320,
+            )
 
 
 if __name__ == "__main__":

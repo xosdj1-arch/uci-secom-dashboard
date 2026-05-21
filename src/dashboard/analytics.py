@@ -33,7 +33,10 @@ def load_champion_config() -> dict:
     p = ARTIFACTS_DIR / "champion_config.json"
     if not p.exists():
         return {}
-    return json.loads(p.read_text(encoding="utf-8"))
+    text = p.read_text(encoding="utf-8")
+    # Invalid JSON NaN from pandas export
+    text = text.replace(": NaN", ": null").replace(": nan", ": null")
+    return json.loads(text)
 
 
 def load_experiments() -> pd.DataFrame:
